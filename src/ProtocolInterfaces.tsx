@@ -39,6 +39,15 @@ export interface MessageContent {
     readonly style: object;
 }
 
+export interface MessageReply {
+    readonly name: string;
+    readonly text: string | null;
+    readonly contents: MessageContent[];
+    readonly userId: string | null;
+    readonly messageId: string | null;
+    readonly user: MessageUser | null;
+}
+
 export interface Message {
     readonly id: string;
     author: MessageUser;
@@ -63,7 +72,7 @@ export interface Message {
     readonly receivedAt: string;
     readonly raw: any;
     readonly rawType: string;
-    readonly reply: any;
+    readonly reply: MessageReply | null;
 }
 
 export interface ProtocolMessage {

@@ -138,6 +138,43 @@ body {
   content: "";
 }
 
+.reply {
+  color: #a9a9a9;
+  font-size: 70% !important;
+
+  text-shadow:
+    1px 1px 0 black,
+    -1px 1px 0 black,
+    -1px -1px 0 black,
+    1px -1px 0 black,
+    1px 0px black,
+    -1px 0px black,
+    0px 1px black,
+    0px -1px black;
+}
+
+.reply .text {
+  color: #a9a9a9;
+}
+
+.reply .imageContent {
+  height: 70%;
+  max-height: 28px;
+}
+
+.reply .EmoteSizeType {
+  height: 28px;
+}
+
+.reply .StickerSizeType {
+  height: 98px;
+}
+
+.reply .AnySizeType {
+  max-width: 420px;
+  max-height: 560px;
+}
+
 .hyperlinkContent {
   vertical-align: middle;
   color: #007bff;

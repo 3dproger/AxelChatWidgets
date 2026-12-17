@@ -109,9 +109,14 @@ export function MessageView({ message, hideTimeout }: MessageViewProps) {
             {getAuthorContent(message)}
 
             <span className="messageContents">
+                {message.reply && <>
+                    <span className="reply">➦ {message.reply.name}: {message.reply.contents.map((content, idx) => (<ContentView key={`reply-${idx}`} content={content} />))}</span>
+                    <br />
+                </>}
                 {message.contents.map((content, idx) => (
-                    <ContentView key={idx} content={content} />
+                    <ContentView key={`body-${idx}`} content={content} />
                 ))}
+                {message.edited && <span> (edited)</span>}
             </span>
         </span>
     );
