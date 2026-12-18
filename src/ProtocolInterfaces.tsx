@@ -38,7 +38,10 @@ export interface MessageContent {
     readonly type: "text" | "image" | "hyperlink" | "html";
     readonly htmlClassName: string;
     readonly data: MessageContentData;
-    readonly style: CSS.PropertiesHyphen & { readonly "--image-scale"?: number };
+    readonly style: CSS.PropertiesHyphen & {
+        readonly "--image-scale"?: number;
+        readonly "--image-brightness"?: number;
+    };
 }
 
 export interface MessageReply {

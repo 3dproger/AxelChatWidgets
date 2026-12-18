@@ -154,6 +154,7 @@ body {
 }
 
 .reply img {
+  filter: brightness(var(--image-brightness, 1));
   vertical-align: middle;
   max-width: calc(100% * var(--image-scale, 1));
   max-height: calc(400px * var(--image-scale, 1));

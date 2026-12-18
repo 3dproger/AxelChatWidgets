@@ -48,10 +48,11 @@ test("uses the supplied preview once and keeps the ellipsis outside the link", (
 });
 
 test("preserves formatted HTML, proxied URLs, image sizes and spacing from the preview", () => {
+    const imageStyle = { ...style, "--image-brightness": 0.65 };
     const preview: MessageContent[] = [
-        { type: "html", htmlClassName: "htmlContent", style,
+        { type: "html", htmlClassName: "htmlContent", style: imageStyle,
           data: { html: '<b>Hi</b><img src="/media?img" alt="Sun" width="12" height="12">' } },
-        { type: "image", htmlClassName: "imageContent EmoteSizeType", style,
+        { type: "image", htmlClassName: "imageContent EmoteSizeType", style: imageStyle,
           data: { url: "/media?emote", height: 16, needSpaces: true } },
         { type: "image", htmlClassName: "imageContent StickerSizeType", style,
           data: { url: "/resources?sticker", height: 50 } },
@@ -65,6 +66,9 @@ test("preserves formatted HTML, proxied URLs, image sizes and spacing from the p
     expect(within(reply).getByText("Hi", { selector: "b" })).toBeInTheDocument();
     expect(within(reply).getByRole("img", { name: "Sun" })).toHaveAttribute("width", "12");
     const [emote, sticker, large] = within(reply).getAllByRole("presentation");
+    expect(emote.style.getPropertyValue("--image-brightness")).toBe("0.65");
+    expect(within(reply).getByText("", { selector: ".htmlContent" }).style.getPropertyValue("--image-brightness")).toBe("0.65");
+    expect(sticker.style.getPropertyValue("--image-brightness")).toBe("");
     expect(emote).toHaveAttribute("src", "/media?emote");
     expect(emote.style.height).toBe("16px");
     expect(sticker.style.height).toBe("50px");
