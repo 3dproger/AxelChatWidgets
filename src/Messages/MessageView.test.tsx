@@ -1,0 +1,85 @@
+import { render, screen, within } from "@testing-library/react";
+import { Message, MessageContent, MessageReply } from "../ProtocolInterfaces";
+import { MessageView } from "./MessageView";
+
+const style = { color: "#a9a9a9", "font-size": "small" };
+
+function text(value: string): MessageContent {
+    return { type: "text", htmlClassName: "text", data: { text: value }, style };
+}
+
+function replyView(reply: Partial<MessageReply>, deleted = false) {
+    const visible = { public: true, private: true };
+    const message: Message = {
+        id: "answer", eventType: "Message", visible, multiline: true, edited: false,
+        author: {
+            id: "bob", name: "Bob", avatar: "/avatar", pageUrl: "", color: "white", customBackgroundColor: "",
+            serviceId: "test", serviceBadge: "/badge", preventCropAvatar: false, visible,
+            leftTags: [], rightTags: [], leftBadges: [], rightBadges: [],
+        },
+        customAuthorAvatarUrl: "",
+        customAuthorName: "",
+        bodyStyle: {},
+        contents: [text("Answer")],
+        reply: { name: "Alice", text: null, userId: null, messageId: null, user: null, ...reply },
+        markedAsDeleted: deleted,
+        deletedOnPlatform: false, raw: null, rawType: "null", receivedAt: "",
+        publishedAt: "2026-01-01T00:00:00Z",
+    };
+    return <MessageView message={message} hideTimeout={0} />;
+}
+
+test("uses the supplied preview once and keeps the ellipsis outside the link", () => {
+    const preview: MessageContent[] = [
+        text("Read "),
+        { type: "hyperlink", htmlClassName: "hyperlinkContent", style,
+          data: { text: "more", url: "https://example.com/full", needSpaces: false } },
+        text("..."),
+    ];
+    render(replyView({ preview, contents: [text("original")], text: "legacy" }));
+    const reply = screen.getByText(/^➦ Alice/);
+    expect(reply.textContent).toBe("➦ Alice: Read more...");
+    const link = within(reply).getByRole("link", { name: "more" });
+    expect(link).toHaveAttribute("href", "https://example.com/full");
+    expect(link.style.color).toBe("");
+    expect(within(reply).getByText("Read").style.fontSize).toBe("small");
+    expect(screen.getByText("Answer")).toBeInTheDocument();
+    expect(screen.queryByText("original")).not.toBeInTheDocument();
+});
+
+test("preserves formatted HTML, proxied URLs, image sizes and spacing from the preview", () => {
+    const preview: MessageContent[] = [
+        { type: "html", htmlClassName: "htmlContent", style,
+          data: { html: '<b>Hi</b><img src="/media?img" alt="Sun" width="12" height="12">' } },
+        { type: "image", htmlClassName: "imageContent EmoteSizeType", style,
+          data: { url: "/media?emote", height: 16, needSpaces: true } },
+        { type: "image", htmlClassName: "imageContent StickerSizeType", style,
+          data: { url: "/resources?sticker", height: 50 } },
+        { type: "image", htmlClassName: "imageContent AnySizeType", style: { ...style, "--image-scale": 0.7 },
+          data: { url: "/media?large" } },
+        text("end"),
+    ];
+    render(replyView({ preview }));
+    const reply = screen.getByText(/^➦ Alice/);
+    expect(reply.textContent).toBe("➦ Alice: Hi  end");
+    expect(within(reply).getByText("Hi", { selector: "b" })).toBeInTheDocument();
+    expect(within(reply).getByRole("img", { name: "Sun" })).toHaveAttribute("width", "12");
+    const [emote, sticker, large] = within(reply).getAllByRole("presentation");
+    expect(emote).toHaveAttribute("src", "/media?emote");
+    expect(emote.style.height).toBe("16px");
+    expect(sticker.style.height).toBe("50px");
+    expect(large.style.getPropertyValue("--image-scale")).toBe("0.7");
+    expect(large.style.height).toBe("");
+});
+
+test("supports old servers and respects an empty preview on updates", () => {
+    const legacy = { text: "<b>old</b>", contents: [text("original")] };
+    const { rerender } = render(replyView(legacy));
+    expect(screen.getByText(/^➦ Alice/).textContent).toBe("➦ Alice: original");
+    rerender(replyView({ text: legacy.text }));
+    expect(screen.getByText("➦ Alice: <b>old</b>")).toBeInTheDocument();
+    rerender(replyView({ ...legacy, preview: [] }));
+    expect(screen.getByText(/^➦ Alice/).textContent).toBe("➦ Alice");
+    rerender(replyView({ preview: [text("removed")] }, true));
+    expect(screen.queryByText(/^➦ Alice/)).not.toBeInTheDocument();
+});

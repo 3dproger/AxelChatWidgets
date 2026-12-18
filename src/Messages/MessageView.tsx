@@ -2,7 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { ContentView } from "./ContentView"
 import { AuthorView } from "./AuthorView";
 import { TimeView } from "./TimeView";
-import { Message } from "../ProtocolInterfaces";
+import { Message, MessageReply } from "../ProtocolInterfaces";
 import CSS from "csstype";
 import { AppContext } from '../Contexts/AppContext';
 
@@ -53,6 +53,24 @@ function getMessageExtraStyle(message: Message) : object {
     }
 
     return r
+}
+
+function ReplyView({ reply }: { reply: MessageReply }) {
+    // An empty preview is intentional. Only older servers need the original contents.
+    const contents = reply.preview ?? reply.contents;
+    const legacyText = reply.preview == null && !contents?.length ? reply.text : null;
+    return (
+        <>
+            <span className="reply">
+                ➦ {reply.name}{contents?.length || legacyText ? ": " : ""}
+                {contents?.map((content, idx) => (
+                    <ContentView key={idx} content={content} preview={reply.preview != null} />
+                ))}
+                {legacyText}
+            </span>
+            <br />
+        </>
+    );
 }
 
 interface MessageViewProps {
@@ -109,10 +127,8 @@ export function MessageView({ message, hideTimeout }: MessageViewProps) {
             {getAuthorContent(message)}
 
             <span className="messageContents">
-                {message.reply && <>
-                    <span className="reply">➦ {message.reply.name}: {message.reply.contents.map((content, idx) => (<ContentView key={`reply-${idx}`} content={content} />))}</span>
-                    <br />
-                </>}
+                {message.reply && !message.markedAsDeleted && !message.deletedOnPlatform &&
+                    <ReplyView reply={message.reply} />}
                 {message.contents.map((content, idx) => (
                     <ContentView key={`body-${idx}`} content={content} />
                 ))}

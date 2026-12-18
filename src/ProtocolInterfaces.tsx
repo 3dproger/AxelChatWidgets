@@ -30,19 +30,22 @@ export interface MessageContentData {
     readonly text?: string;
     readonly url?: string;
     readonly html?: string;
+    readonly height?: number;
+    readonly needSpaces?: boolean;
 }
 
 export interface MessageContent {
     readonly type: "text" | "image" | "hyperlink" | "html";
     readonly htmlClassName: string;
     readonly data: MessageContentData;
-    readonly style: object;
+    readonly style: CSS.PropertiesHyphen & { readonly "--image-scale"?: number };
 }
 
 export interface MessageReply {
     readonly name: string;
     readonly text: string | null;
-    readonly contents: MessageContent[];
+    readonly contents?: MessageContent[];
+    readonly preview?: MessageContent[];
     readonly userId: string | null;
     readonly messageId: string | null;
     readonly user: MessageUser | null;
