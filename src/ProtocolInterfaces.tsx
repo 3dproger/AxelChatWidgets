@@ -31,7 +31,6 @@ export interface MessageContentData {
     readonly url?: string;
     readonly html?: string;
     readonly height?: number;
-    readonly needSpaces?: boolean;
 }
 
 export interface MessageContent {

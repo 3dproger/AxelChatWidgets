@@ -33,7 +33,7 @@ test("uses the supplied preview once and keeps the ellipsis outside the link", (
     const preview: MessageContent[] = [
         text("Read "),
         { type: "hyperlink", htmlClassName: "hyperlinkContent", style,
-          data: { text: "more", url: "https://example.com/full", needSpaces: false } },
+          data: { text: "more", url: "https://example.com/full" } },
         text("..."),
     ];
     render(replyView({ preview, contents: [text("original")], text: "legacy" }));
@@ -53,7 +53,7 @@ test("preserves formatted HTML, proxied URLs, image sizes and spacing from the p
         { type: "html", htmlClassName: "htmlContent", style: imageStyle,
           data: { html: '<b>Hi</b><img src="/media?img" alt="Sun" width="12" height="12">' } },
         { type: "image", htmlClassName: "imageContent EmoteSizeType", style: imageStyle,
-          data: { url: "/media?emote", height: 16, needSpaces: true } },
+          data: { url: "/media?emote", height: 16 } },
         { type: "image", htmlClassName: "imageContent StickerSizeType", style,
           data: { url: "/resources?sticker", height: 50 } },
         { type: "image", htmlClassName: "imageContent AnySizeType", style: { ...style, "--image-scale": 0.7 },
