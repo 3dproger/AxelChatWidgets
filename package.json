@@ -17,10 +17,12 @@
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
     "antd": "^5.28.0",
+    "i18next": "22.5.1",
     "konva": "^10.0.8",
     "react": "^19.2.0",
     "react-device-detect": "^2.2.3",
     "react-dom": "^19.2.0",
+    "react-i18next": "12.3.1",
     "react-konva": "^19.2.0",
     "react-router-dom": "^7.9.5",
     "react-scripts": "^5.0.1",
@@ -51,5 +53,9 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
+  },
+  "devDependencies": {
+    "@babel/core": "7.28.5",
+    "@babel/plugin-proposal-private-property-in-object": "7.21.11"
   }
 }

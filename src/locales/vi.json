@@ -1,0 +1,11 @@
+{
+    "edited": "đã chỉnh sửa",
+    "truncated": "đã cắt ngắn",
+    "connecting": "Đang kết nối…",
+    "connected": "Đã kết nối với AxelChat!",
+    "closing": "Đang ngắt kết nối…",
+    "closed": "Đã ngắt kết nối. Hãy mở AxelChat hoặc tải lại tiện ích",
+    "waiting": "Đang chờ kết nối…",
+    "missingWidget": "Lỗi: Thiếu tham số “widget”",
+    "unknownWidget": "Lỗi: Không nhận dạng được tiện ích “{{widget}}”"
+}

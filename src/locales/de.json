@@ -1,0 +1,11 @@
+{
+    "edited": "bearbeitet",
+    "truncated": "gekürzt",
+    "connecting": "Verbindung wird hergestellt…",
+    "connected": "AxelChat ist verbunden!",
+    "closing": "Verbindung wird getrennt…",
+    "closed": "Verbindung getrennt. Starte AxelChat oder lade das Widget neu",
+    "waiting": "Warten auf Verbindung…",
+    "missingWidget": "Fehler: Der Parameter „widget“ fehlt",
+    "unknownWidget": "Fehler: Unbekanntes Widget „{{widget}}“"
+}

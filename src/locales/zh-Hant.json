@@ -1,0 +1,11 @@
+{
+    "edited": "已編輯",
+    "truncated": "已截斷",
+    "connecting": "正在連線…",
+    "connected": "已連線至 AxelChat！",
+    "closing": "正在中斷連線…",
+    "closed": "連線已中斷。請啟動 AxelChat 或重新載入小工具",
+    "waiting": "正在等待連線…",
+    "missingWidget": "錯誤：缺少參數「widget」",
+    "unknownWidget": "錯誤：未知的小工具「{{widget}}」"
+}

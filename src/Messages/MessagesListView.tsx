@@ -1,4 +1,5 @@
 import { useContext } from "react";
+import { useTranslation } from "react-i18next";
 import { AnimatedDummyTextView } from "../AnimatedDummyTextView";
 import { MessageView } from "./MessageView";
 import { Message } from "../ProtocolInterfaces";
@@ -11,6 +12,7 @@ interface MessagesListViewProps {
 }
 
 export function MessagesListView({messages, customHideTimeout}: MessagesListViewProps) {
+    const { t } = useTranslation();
     const appContext = useContext(AppContext);
     const hideConnectionStatusWhenConnected = appContext.settings.widgets.hideConnectionStatusWhenConnected;
     const hideTimeout = customHideTimeout ?? appContext.settings.widgets.messages.hideTimeout;
@@ -23,7 +25,7 @@ export function MessagesListView({messages, customHideTimeout}: MessagesListView
         return (
             <AnimatedDummyTextView
                 type="SUCCESS"
-                text="Connected!"
+                text={t("connected")}
             />
         );
     }

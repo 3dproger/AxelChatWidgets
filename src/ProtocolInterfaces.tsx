@@ -61,6 +61,7 @@ export interface Message {
     readonly customAuthorName: string;
     readonly deletedOnPlatform: boolean;
     readonly edited: boolean;
+    readonly truncated?: boolean;
     readonly eventType: "Message";
     readonly bodyStyle: {
         readonly backgroundColor?: CSS.DataType.Color;

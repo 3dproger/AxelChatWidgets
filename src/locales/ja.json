@@ -1,0 +1,11 @@
+{
+    "edited": "編集済み",
+    "truncated": "一部省略",
+    "connecting": "接続中…",
+    "connected": "AxelChat に接続しました！",
+    "closing": "切断中…",
+    "closed": "接続が切れました。AxelChat を起動するか、ウィジェットを再読み込みしてください",
+    "waiting": "接続待ち…",
+    "missingWidget": "エラー：パラメーター「widget」が指定されていません",
+    "unknownWidget": "エラー：不明なウィジェット「{{widget}}」"
+}

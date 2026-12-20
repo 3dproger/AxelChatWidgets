@@ -1,0 +1,11 @@
+{
+    "edited": "edytowano",
+    "truncated": "skrócono",
+    "connecting": "Łączenie…",
+    "connected": "Połączono z AxelChat!",
+    "closing": "Rozłączanie…",
+    "closed": "Rozłączono. Uruchom AxelChat lub odśwież widżet",
+    "waiting": "Oczekiwanie na połączenie…",
+    "missingWidget": "Błąd: brak parametru „widget”",
+    "unknownWidget": "Błąd: nieznany widżet „{{widget}}”"
+}

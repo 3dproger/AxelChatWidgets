@@ -44,14 +44,6 @@ export interface AppSettings {
     }
 }
 
-function getDefaultLocale() {
-    if (navigator.languages && navigator.languages.length > 0) {
-        return navigator.languages[0];
-    }
-    
-    return navigator.language || 'en';
-}
-
 export interface PlatformState {
     enabled: boolean;
     connection_state: "not_connected" | "connecting" | "connected";
@@ -96,7 +88,7 @@ export const AppContext = createContext<AppContextInterface>({
             },
             hideConnectionStatusWhenConnected: false,
         },
-        locale: getDefaultLocale(),
+        locale: "",
     },
     hostApp: {
         viewers: -1,

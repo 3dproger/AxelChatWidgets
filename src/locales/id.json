@@ -1,0 +1,11 @@
+{
+    "edited": "diedit",
+    "truncated": "dipotong",
+    "connecting": "Menghubungkan…",
+    "connected": "AxelChat terhubung!",
+    "closing": "Memutuskan koneksi…",
+    "closed": "Koneksi terputus. Jalankan AxelChat atau muat ulang widget",
+    "waiting": "Menunggu koneksi…",
+    "missingWidget": "Kesalahan: Parameter 'widget' belum ditentukan",
+    "unknownWidget": "Kesalahan: Widget '{{widget}}' tidak dikenal"
+}

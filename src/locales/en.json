@@ -1,0 +1,11 @@
+{
+    "edited": "edited",
+    "truncated": "truncated",
+    "connecting": "Connecting...",
+    "connected": "AxelChat is connected!",
+    "closing": "Disconnecting...",
+    "closed": "Disconnected. Launch AxelChat or refresh the widget",
+    "waiting": "Waiting to connect...",
+    "missingWidget": "Error: The widget parameter is missing",
+    "unknownWidget": "Error: Unknown widget '{{widget}}'"
+}

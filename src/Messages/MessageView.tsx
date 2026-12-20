@@ -1,4 +1,5 @@
 import React, { useContext, useEffect, useState } from 'react';
+import { useTranslation } from "react-i18next";
 import { ContentView } from "./ContentView"
 import { AuthorView } from "./AuthorView";
 import { TimeView } from "./TimeView";
@@ -73,6 +74,17 @@ function ReplyView({ reply }: { reply: MessageReply }) {
     );
 }
 
+function MessageExtraInfo({ message }: { message: Message }) {
+    const { t } = useTranslation();
+    return (
+        <>
+            {message.truncated && !message.markedAsDeleted && !message.deletedOnPlatform &&
+                <><br/><span className="messageExtraInfo">({t("truncated")})</span></>}
+            {message.edited && <span className="messageExtraInfo"> ({t("edited")})</span>}
+        </>
+    );
+}
+
 interface MessageViewProps {
     message: Message;
     hideTimeout: number;
@@ -132,7 +144,7 @@ export function MessageView({ message, hideTimeout }: MessageViewProps) {
                 {message.contents.map((content, idx) => (
                     <ContentView key={`body-${idx}`} content={content} />
                 ))}
-                {message.edited && <span> (edited)</span>}
+                {(message.truncated || message.edited) && <MessageExtraInfo message={message} />}
             </span>
         </span>
     );

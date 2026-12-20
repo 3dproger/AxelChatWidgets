@@ -1,7 +1,6 @@
 import { ArrowDownOutlined } from "@ant-design/icons";
 import { FloatButton } from "antd";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { isWindowScrollAtBottom } from "./Utils/WindowUtils";
 
 interface ScrollableContainerProps {
     children: React.ReactNode;
@@ -13,7 +12,6 @@ export function AutoscrollableContainer({ children, maxHeight, autoscrollEnabled
     const containerRef = useRef<HTMLDivElement>(null);
     const [autoscrollEnabled, setAutoscrollEnabled] = useState<boolean>(autoscrollEnabledInitially ?? true);
     const [lastElement, setLastElement] = useState<HTMLDivElement | null>();
-    const lastScrollY = useRef(0);
 
     const scrollToBottomIfEnabled = useCallback((force: boolean) => {
         if (!force && !autoscrollEnabled) {
@@ -31,24 +29,6 @@ export function AutoscrollableContainer({ children, maxHeight, autoscrollEnabled
     useEffect(() => {
         scrollToBottomIfEnabled(false);
     }, [lastElement, autoscrollEnabled, children, scrollToBottomIfEnabled]);
-
-    /*const handleScroll = (event: Event) => {
-        const scrollY = window.scrollY;
-        const scrollDelta = scrollY - lastScrollY.current;
-
-        if (isWindowScrollAtBottom(5)) {
-            setAutoscrollEnabled(true);
-        }
-        else {
-            if (scrollDelta < 0) {
-                setAutoscrollEnabled(false);
-            }
-        }
-
-        lastScrollY.current = scrollY;
-	};
-
-    window.addEventListener('scroll', handleScroll);*/
 
     const style: React.CSSProperties = {
         maxHeight: maxHeight,

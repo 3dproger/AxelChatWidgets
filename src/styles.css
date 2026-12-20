@@ -120,6 +120,7 @@ body {
 .text,
 .authorMessageContentSeparator,
 .htmlContent,
+.messageExtraInfo,
 .reply {
   vertical-align: middle;
   color: white;
@@ -139,6 +140,7 @@ body {
   content: "";
 }
 
+.messageExtraInfo,
 .reply {
   color: #a9a9a9;
   font-size: small;

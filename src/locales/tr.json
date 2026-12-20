@@ -1,0 +1,11 @@
+{
+    "edited": "düzenlendi",
+    "truncated": "kısaltıldı",
+    "connecting": "Bağlanılıyor…",
+    "connected": "AxelChat’e bağlanıldı!",
+    "closing": "Bağlantı kesiliyor…",
+    "closed": "Bağlantı kesildi. AxelChat’i başlatın veya widget’ı yenileyin",
+    "waiting": "Bağlantı bekleniyor…",
+    "missingWidget": "Hata: “widget” parametresi eksik",
+    "unknownWidget": "Hata: Bilinmeyen widget “{{widget}}”"
+}

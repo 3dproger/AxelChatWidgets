@@ -1,10 +1,11 @@
 import { useSearchParams } from "react-router-dom";
+import i18n, { widgetLocale } from "./i18n";
+import { useTranslation } from "react-i18next";
 import packageJson from '../package.json';
 import {
     osName,
     osVersion,
     browserName,
-    isBrowser,
     fullBrowserVersion,
     isDesktop,
     isMobileOnly,
@@ -17,8 +18,8 @@ import {
     mobileVendor,
     mobileModel,
 } from 'react-device-detect'
-import { AppContext, HostAppState, parseSearchParams } from "./Contexts/AppContext";
-import { useCallback, useContext, useEffect, useReducer, useState } from "react";
+import { AppContext, parseSearchParams } from "./Contexts/AppContext";
+import { useContext, useEffect, useState } from "react";
 import useWebSocket, { ReadyState } from "react-use-websocket";
 import { Message, GenericMessagesMessageData, ProtocolMessage, UserUpdatedData } from "./ProtocolInterfaces";
 import { MessagesListView } from "./Messages/MessagesListView";
@@ -45,35 +46,14 @@ function getDeviceName() {
     return ""
 }
 
-function getMessageById(list: Message[], id : string) : Message | undefined {
-    for (const message of list) {
-        if (message.id === id) {
-            return message;
-        }
-    }
-
-    return undefined;
-}
-
-function updateMessage(list: Message[], newMessage : Message) {
-    let prevMessage = getMessageById(list, newMessage.id);
-    if (!prevMessage) {
-        return;
-    }
-
-    Object.assign(prevMessage, newMessage);
-}
-
 export function RootView() {
+    const { t } = useTranslation();
     const [searchParamsRaw] = useSearchParams();
     const appContext = useContext(AppContext);
     parseSearchParams(searchParamsRaw, appContext.searchParams);
 
     const [messages, setMessages] = useState<Message[]>([]);
     const [selectedMessages, setSelectedMessages] = useState<Message[]>([]);
-
-    // https://stackoverflow.com/questions/57883814/forceupdate-with-react-hooks
-    const [, forceUpdate] = useReducer(x => x + 1, 0);
 
     appContext.ws = useWebSocket(appContext.searchParams.wsUrl, {
     onOpen: () => {
@@ -160,13 +140,14 @@ export function RootView() {
             appContext.hostApp = rawData;
         }
         else if (protocolMessageType === "MESSAGES_CHANGED") {
-            const specData = rawData as GenericMessagesMessageData;
-            for (const newMessage of specData.messages) {
-                updateMessage(messages, newMessage);
-                updateMessage(selectedMessages, newMessage);
-            }
-
-            forceUpdate();
+            const { messages: changes } = rawData as GenericMessagesMessageData;
+            const byId = new Map(changes.map(message => [message.id, message]));
+            const applyChanges = (list: Message[]) => list.map(message => {
+                const change = byId.get(message.id);
+                return change ? { ...message, ...change } : message;
+            });
+            setMessages(applyChanges);
+            setSelectedMessages(applyChanges);
         }
         else if (protocolMessageType === "MESSAGES_REMOVED") {
             let ids: string[] = [];
@@ -203,6 +184,10 @@ export function RootView() {
         }
         else if (protocolMessageType === "SETTINGS_UPDATED") {
             appContext.settings = rawData.settings;
+            const locale = widgetLocale(appContext.settings.locale);
+            if (i18n.language !== locale) {
+                void i18n.changeLanguage(locale);
+            }
         }
         else if (protocolMessageType === "CLEAR_MESSAGES") {
             setMessages((prev) => {
@@ -224,15 +209,7 @@ export function RootView() {
             console.error("Unknown message type '" + protocolMessageType + "', protocol message = '" + protocolMessage + "'");
         }
 
-    }, [lastMessage, setMessages]);
-
-    const connectionStatus = {
-        [ReadyState.CONNECTING]: 'Connecting...',
-        [ReadyState.OPEN]: 'Open',
-        [ReadyState.CLOSING]: 'Closing',
-        [ReadyState.CLOSED]: 'Closed. Please launch the AxelChat or refresh the widget...',
-        [ReadyState.UNINSTANTIATED]: 'Uninstantiated',
-    }[readyState];
+    }, [appContext, lastMessage, sendMessage]);
 
     if (readyState === ReadyState.OPEN) {
         const widgetType = appContext.searchParams.widget;
@@ -257,22 +234,22 @@ export function RootView() {
             return (<PlatformStateListView/>);
         }
         else {
-            let text: string;
-            if (appContext.searchParams.widget.length === 0) {
-                text = "Widget parameter not specified";
-            }
-            else {
-                text = "Unknown widget '" + appContext.searchParams.widget + "'";
-            }
-
-            return (<span className="errorText">Error: {text}</span>);
+            return <span className="errorText">
+                {widgetType ? t("unknownWidget", { widget: widgetType }) : t("missingWidget")}
+            </span>;
         }
     }
     else {
+        const status = {
+            [ReadyState.CONNECTING]: "connecting",
+            [ReadyState.CLOSING]: "closing",
+            [ReadyState.CLOSED]: "closed",
+            [ReadyState.UNINSTANTIATED]: "waiting",
+        }[readyState];
         return (
             <AnimatedDummyTextView
                 type={readyState === ReadyState.CONNECTING ? "LOADING" : "CRITICAL"}
-                text={connectionStatus}/>
+                text={t(status)}/>
         )
     }
 }

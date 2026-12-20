@@ -1,6 +1,8 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
+import i18n from "../i18n";
 import { Message, MessageContent, MessageReply } from "../ProtocolInterfaces";
 import { MessageView } from "./MessageView";
+import { MessagesListView } from "./MessagesListView";
 
 const style = { color: "#a9a9a9", "font-size": "small" };
 
@@ -8,7 +10,7 @@ function text(value: string): MessageContent {
     return { type: "text", htmlClassName: "text", data: { text: value }, style };
 }
 
-function replyView(reply: Partial<MessageReply>, deleted = false) {
+function replyView(reply: Partial<MessageReply>, deleted = false, flags: Partial<Message> = {}) {
     const visible = { public: true, private: true };
     const message: Message = {
         id: "answer", eventType: "Message", visible, multiline: true, edited: false,
@@ -25,9 +27,54 @@ function replyView(reply: Partial<MessageReply>, deleted = false) {
         markedAsDeleted: deleted,
         deletedOnPlatform: false, raw: null, rawType: "null", receivedAt: "",
         publishedAt: "2026-01-01T00:00:00Z",
+        ...flags,
     };
     return <MessageView message={message} hideTimeout={0} />;
 }
+
+test("translates the connected status while the chat is empty", async () => {
+    render(<MessagesListView messages={[]} />);
+    expect(screen.getByText("AxelChat is connected!")).toBeInTheDocument();
+    await act(async () => { await i18n.changeLanguage("ru-RU"); });
+    expect(screen.getByText("AxelChat подключён!")).toBeInTheDocument();
+    await act(async () => { await i18n.changeLanguage("en"); });
+});
+
+test("updates edited and truncated labels when the app language changes", async () => {
+    const flags = { edited: true, truncated: true };
+    const { rerender } = render(replyView({}, false, flags));
+    expect(screen.getByText("(truncated)", { selector: "br + .messageExtraInfo" })).toBeInTheDocument();
+    expect(screen.getByText("(edited)")).toHaveClass("messageExtraInfo");
+    await act(async () => { await i18n.changeLanguage("ru-RU"); });
+    expect(screen.getByText("(обрезано)")).toHaveClass("messageExtraInfo");
+    expect(screen.getByText("(изменено)")).toHaveClass("messageExtraInfo");
+    rerender(replyView({}, false, { ...flags, truncated: false }));
+    expect(screen.queryByText("(обрезано)")).not.toBeInTheDocument();
+    rerender(replyView({}, true, flags));
+    expect(screen.queryByText("(обрезано)")).not.toBeInTheDocument();
+    await act(async () => { await i18n.changeLanguage("en"); });
+});
+
+test.each([
+    ["zh-CN", "已编辑", "已截断"],
+    ["zh-TW", "已編輯", "已截斷"],
+    ["zh-Hant", "已編輯", "已截斷"],
+    ["pt-BR", "editado", "truncado"],
+    ["unknown", "edited", "truncated"],
+])("resolves message labels for %s", (locale, edited, truncated) => {
+    const t = i18n.getFixedT(locale);
+    expect(t("edited")).toBe(edited);
+    expect(t("truncated")).toBe(truncated);
+});
+
+test.each(["ar", "cs", "fi", "hi", "isv-Cyrl", "isv-Latn", "nl", "ro", "uk"])(
+    "falls back to English for debug-only locale %s",
+    locale => {
+        const t = i18n.getFixedT(locale);
+        expect(t("edited")).toBe("edited");
+        expect(t("truncated")).toBe("truncated");
+    }
+);
 
 test("uses the supplied preview once and keeps the ellipsis outside the link", () => {
     const preview: MessageContent[] = [
@@ -52,8 +99,10 @@ test("preserves formatted HTML, proxied URLs, image sizes and spacing from the p
     const preview: MessageContent[] = [
         { type: "html", htmlClassName: "htmlContent", style: imageStyle,
           data: { html: '<b>Hi</b><img src="/media?img" alt="Sun" width="12" height="12">' } },
+        text(" "),
         { type: "image", htmlClassName: "imageContent EmoteSizeType", style: imageStyle,
           data: { url: "/media?emote", height: 16 } },
+        text(" "),
         { type: "image", htmlClassName: "imageContent StickerSizeType", style,
           data: { url: "/resources?sticker", height: 50 } },
         { type: "image", htmlClassName: "imageContent AnySizeType", style: { ...style, "--image-scale": 0.7 },
@@ -66,6 +115,11 @@ test("preserves formatted HTML, proxied URLs, image sizes and spacing from the p
     expect(within(reply).getByText("Hi", { selector: "b" })).toBeInTheDocument();
     expect(within(reply).getByRole("img", { name: "Sun" })).toHaveAttribute("width", "12");
     const [emote, sticker, large] = within(reply).getAllByRole("presentation");
+    const spaces = within(reply).getAllByText(" ", { normalizer: value => value });
+    expect(spaces).toHaveLength(2);
+    expect(within(reply).getByText("", { selector: ".text + .EmoteSizeType" })).toBe(emote);
+    expect(within(reply).getByText("", { selector: ".EmoteSizeType + .text" })).toBe(spaces[1]);
+    expect(within(reply).getByText("", { selector: ".StickerSizeType + .AnySizeType" })).toBe(large);
     expect(emote.style.getPropertyValue("--image-brightness")).toBe("0.65");
     expect(within(reply).getByText("", { selector: ".htmlContent" }).style.getPropertyValue("--image-brightness")).toBe("0.65");
     expect(sticker.style.getPropertyValue("--image-brightness")).toBe("");

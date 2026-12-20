@@ -1,0 +1,11 @@
+{
+    "edited": "已编辑",
+    "truncated": "已截断",
+    "connecting": "正在连接…",
+    "connected": "已连接到 AxelChat！",
+    "closing": "正在断开连接…",
+    "closed": "连接已断开。请启动 AxelChat 或刷新小组件",
+    "waiting": "正在等待连接…",
+    "missingWidget": "错误：缺少参数“widget”",
+    "unknownWidget": "错误：未知的小组件“{{widget}}”"
+}

@@ -1,5 +1,5 @@
 import { TagView } from "./TagView";
-import { MessageUser, Message } from "../ProtocolInterfaces"
+import { Message } from "../ProtocolInterfaces"
 import { AppContext } from "../Contexts/AppContext";
 import { useContext } from "react";
 

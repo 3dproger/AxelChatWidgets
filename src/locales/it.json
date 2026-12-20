@@ -1,0 +1,11 @@
+{
+    "edited": "modificato",
+    "truncated": "troncato",
+    "connecting": "Connessione in corso…",
+    "connected": "AxelChat è connesso!",
+    "closing": "Disconnessione in corso…",
+    "closed": "Connessione chiusa. Avvia AxelChat o ricarica il widget",
+    "waiting": "In attesa di connessione…",
+    "missingWidget": "Errore: manca il parametro «widget»",
+    "unknownWidget": "Errore: widget sconosciuto «{{widget}}»"
+}

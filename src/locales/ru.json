@@ -1,0 +1,11 @@
+{
+    "edited": "изменено",
+    "truncated": "обрезано",
+    "connecting": "Подключение…",
+    "connected": "AxelChat подключён!",
+    "closing": "Отключение…",
+    "closed": "Соединение закрыто. Запустите AxelChat или обновите виджет",
+    "waiting": "Ожидание подключения…",
+    "missingWidget": "Ошибка: не указан параметр widget",
+    "unknownWidget": "Ошибка: неизвестный виджет «{{widget}}»"
+}
