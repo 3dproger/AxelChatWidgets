@@ -16,9 +16,9 @@ export function ContentView({ content, preview = false }: ContentViewProps) {
     // The protocol uses CSS property names, React expects camelCase.
     const {
         "font-size": fontSize, "font-weight": fontWeight, "font-style": fontStyle,
-        "background-color": backgroundColor, ...other
+        "background-color": backgroundColor, "text-decoration": textDecoration, ...other
     } = content.style ?? {};
-    const style = { ...other, fontSize, fontWeight, fontStyle, backgroundColor };
+    const style = { ...other, fontSize, fontWeight, fontStyle, backgroundColor, textDecoration };
 
     if (type === "text") {
         const text = data.text;

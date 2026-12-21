@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import i18n from "../i18n";
 import { Message, MessageContent, MessageReply } from "../ProtocolInterfaces";
 import { MessageView } from "./MessageView";
@@ -31,6 +31,30 @@ function replyView(reply: Partial<MessageReply>, deleted = false, flags: Partial
     };
     return <MessageView message={message} hideTimeout={0} />;
 }
+
+test("the reply arrow requests the original in AxelChat without navigating the widget", () => {
+    const previousFetch = window.fetch;
+    const request = jest.fn().mockResolvedValue({});
+    window.fetch = request;
+    try {
+        const path = "/custom/path/a%2Fb%20%25%3F%23";
+        const { rerender } = render(replyView({ url: path }));
+        const arrow = screen.getByRole("link", { name: "➦" });
+        expect(arrow).toHaveAttribute("href", path);
+        expect(arrow.style.textDecoration).toBe("none");
+        expect(request).not.toHaveBeenCalled();
+        expect(fireEvent.click(arrow)).toBe(false);
+        expect(request).toHaveBeenCalledWith(path);
+        rerender(replyView({ url: "relative/path" }));
+        expect(screen.getByRole("link", { name: "➦" })).toHaveAttribute("href", "relative/path");
+        for (const url of [undefined, null, ""]) {
+            rerender(replyView({ messageId: "known", url }));
+            expect(screen.queryByRole("link", { name: "➦" })).toBeNull();
+        }
+    } finally {
+        window.fetch = previousFetch;
+    }
+});
 
 test("translates the connected status while the chat is empty", async () => {
     render(<MessagesListView messages={[]} />);
@@ -75,6 +99,20 @@ test.each(["ar", "cs", "fi", "hi", "isv-Cyrl", "isv-Latn", "nl", "ro", "uk"])(
         expect(t("truncated")).toBe("truncated");
     }
 );
+
+test("applies text decoration to text and links without changing default links", () => {
+    const preview: MessageContent[] = [
+        { ...text("word"), style: { "text-decoration": "underline" } },
+        { type: "hyperlink", htmlClassName: "hyperlinkContent", style,
+          data: { text: "regular", url: "https://example.com" } },
+        { type: "hyperlink", htmlClassName: "hyperlinkContent", style: { "text-decoration": "none" },
+          data: { text: "plain", url: "https://example.com" } },
+    ];
+    render(replyView({ url: "/original", preview }));
+    expect(screen.getByText("word").style.textDecoration).toBe("underline");
+    expect(screen.getByRole("link", { name: "regular" }).style.textDecoration).toBe("");
+    expect(screen.getByRole("link", { name: "plain" }).style.textDecoration).toBe("none");
+});
 
 test("uses the supplied preview once and keeps the ellipsis outside the link", () => {
     const preview: MessageContent[] = [

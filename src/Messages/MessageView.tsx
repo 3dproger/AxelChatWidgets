@@ -57,13 +57,17 @@ function getMessageExtraStyle(message: Message) : object {
 }
 
 function ReplyView({ reply }: { reply: MessageReply }) {
+    const { url } = reply;
     // An empty preview is intentional. Only older servers need the original contents.
     const contents = reply.preview ?? reply.contents;
     const legacyText = reply.preview == null && !contents?.length ? reply.text : null;
     return (
         <>
             <span className="reply">
-                ➦ {reply.name}{contents?.length || legacyText ? ": " : ""}
+                {url ? <a href={url} style={{ textDecoration: "none" }} onClick={event => {
+                    event.preventDefault();
+                    fetch(url).catch(() => { /* The desktop app may have closed. */ });
+                }}>➦</a> : "➦"} {reply.name}{contents?.length || legacyText ? ": " : ""}
                 {contents?.map((content, idx) => (
                     <ContentView key={idx} content={content} preview={reply.preview != null} />
                 ))}

@@ -50,6 +50,7 @@ export interface MessageReply {
     readonly preview?: MessageContent[];
     readonly userId: string | null;
     readonly messageId: string | null;
+    readonly url?: string | null;
     readonly user: MessageUser | null;
 }
 
